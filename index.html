@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Expense Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+input, select, button {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 5px;
+  border: none;
+}
+button {
+  background: #22c55e;
+  color: white;
+  cursor: pointer;
+}
+.list {
+  text-align: left;
+  margin-top: 20px;
+}
+.insight {
+  background: #1e293b;
+  padding: 10px;
+  margin-top: 15px;
+  border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>💰 Smart Expense Tracker</h2>
+
+  <input type="number" id="amount" placeholder="Enter Amount">
+  
+  <select id="type">
+    <option value="income">Income</option>
+    <option value="expense">Expense</option>
+  </select>
+
+  <select id="category">
+    <option>Food</option>
+    <option>Travel</option>
+    <option>Shopping</option>
+    <option>Other</option>
+  </select>
+
+  <br>
+  <button onclick="addTransaction()">Add</button>
+
+  <h3>Balance: ₹<span id="balance">0</span></h3>
+
+  <canvas id="chart"></canvas>
+
+  <div class="list" id="list"></div>
+
+  <div class="insight" id="insight">AI Insight will appear here</div>
+</div>
+
+<script>
+let transactions = [];
+let chart;
+
+// Add Transaction
+function addTransaction() {
+  let amount = parseFloat(document.getElementById("amount").value);
+  let type = document.getElementById("type").value;
+  let category = document.getElementById("category").value;
+
+  if (!amount) return alert("Enter amount");
+
+  transactions.push({ amount, type, category });
+
+  updateUI();
+}
+
+// Update UI
+function updateUI() {
+  let balance = 0;
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  let categoryTotals = {};
+
+  transactions.forEach(t => {
+    let sign = t.type === "income" ? "+" : "-";
+    if (t.type === "income") balance += t.amount;
+    else balance -= t.amount;
+
+    list.innerHTML += `<p>${t.category}: ${sign}₹${t.amount}</p>`;
+
+    if (t.type === "expense") {
+      categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+    }
+  });
+
+  document.getElementById("balance").innerText = balance;
+
+  generateChart(categoryTotals);
+  generateInsight(categoryTotals);
+}
+
+// Chart
+function generateChart(data) {
+  let ctx = document.getElementById("chart").getContext("2d");
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: "pie",
+    data: {
+      labels: Object.keys(data),
+      datasets: [{
+        data: Object.values(data)
+      }]
+    }
+  });
+}
+
+// AI Insight (Simple Logic)
+function generateInsight(data) {
+  let insight = "No expenses yet";
+
+  let maxCategory = "";
+  let maxValue = 0;
+
+  for (let cat in data) {
+    if (data[cat] > maxValue) {
+      maxValue = data[cat];
+      maxCategory = cat;
+    }
+  }
+
+  if (maxCategory) {
+    insight = `⚠️ Your highest spending is on ${maxCategory}`;
+  }
+
+  document.getElementById("insight").innerText = insight;
+}
+</script>
+
+</body>
+</html>
